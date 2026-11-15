@@ -1,0 +1,11 @@
+{
+  "timestamp_utc": "2026-11-15T23:52:40.068619+00:00",
+  "python_version": "3.15.0",
+  "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+  "tests_run": 33,
+  "failures": 0,
+  "errors": 0,
+  "passed": true,
+  "data": "synthetic accounts, temporary database, key and files",
+  "failures_detail": []
+}

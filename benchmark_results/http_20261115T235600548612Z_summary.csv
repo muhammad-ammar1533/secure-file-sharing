@@ -1,0 +1,6 @@
+size,file_size_bytes,repeats,upload_http_ms,download_http_ms,plaintext_upload_http_ms,plaintext_download_http_ms,paired_upload_delta_ms,paired_download_delta_ms,sha256_verified,python_version,platform,cryptography_version
+1 KiB,1024,10,3.721,1.548,3.714,1.549,0.146,0.005,True,3.15.0,macOS-27.0.1-arm64-arm-64bit-Mach-O,50.0.2
+100 KiB,102400,10,4.106,1.691,3.870,1.599,0.119,0.100,True,3.15.0,macOS-27.0.1-arm64-arm-64bit-Mach-O,50.0.2
+1 MiB,1048576,10,5.431,2.591,5.149,2.393,0.298,0.204,True,3.15.0,macOS-27.0.1-arm64-arm-64bit-Mach-O,50.0.2
+5 MiB,5242880,10,11.503,7.076,10.352,6.009,1.049,1.012,True,3.15.0,macOS-27.0.1-arm64-arm-64bit-Mach-O,50.0.2
+10 MiB,10485760,10,17.039,12.639,14.889,10.681,2.144,1.985,True,3.15.0,macOS-27.0.1-arm64-arm-64bit-Mach-O,50.0.2

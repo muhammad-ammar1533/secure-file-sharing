@@ -45,14 +45,16 @@ def main():
         decrypt_ms = median(decryption_times)
         extra_bytes = len(encrypted) - size
 
-        rows.append({
-            "size": label,
-            "file_size_bytes": size,
-            "encrypt_ms": f"{encrypt_ms:.3f}",
-            "decrypt_ms": f"{decrypt_ms:.3f}",
-            "extra_bytes": extra_bytes,
-            "content_verified": True,
-        })
+        rows.append(
+            {
+                "size": label,
+                "file_size_bytes": size,
+                "encrypt_ms": f"{encrypt_ms:.3f}",
+                "decrypt_ms": f"{decrypt_ms:.3f}",
+                "extra_bytes": extra_bytes,
+                "content_verified": True,
+            }
+        )
 
         print(
             f"{label}: encrypt={encrypt_ms:.3f} ms, "

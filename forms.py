@@ -1,6 +1,9 @@
 from flask_wtf import FlaskForm
+from flask_wtf.file import FileField, FileRequired, FileSize
 from wtforms import PasswordField, StringField, SubmitField
 from wtforms.validators import EqualTo, InputRequired, Length, Regexp
+
+MAX_FILE_BYTES = 10 * 1024 * 1024
 
 
 class RegistrationForm(FlaskForm):
@@ -61,16 +64,13 @@ class LoginForm(FlaskForm):
     submit = SubmitField("Log in")
 
 
-from flask_wtf.file import FileField, FileRequired, FileSize
-
-
 class UploadForm(FlaskForm):
     file = FileField(
         "Choose a file",
         validators=[
             FileRequired(message="Please choose a file."),
             FileSize(
-                max_size=10 * 1024 * 1024,
+                max_size=MAX_FILE_BYTES,
                 message="Choose a file no larger than 10 MB.",
             ),
         ],

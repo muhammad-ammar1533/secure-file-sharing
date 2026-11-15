@@ -51,7 +51,9 @@ def main():
 
             with app.app_context():
                 database = get_db()
-                actual_path = database.execute("PRAGMA database_list").fetchone()["file"]
+                actual_path = database.execute("PRAGMA database_list").fetchone()[
+                    "file"
+                ]
                 if Path(actual_path).resolve() != copied_database.resolve():
                     raise RuntimeError("Test database isolation failed.")
 
@@ -81,26 +83,36 @@ def main():
                 raise RuntimeError("Tampered data was not rejected as expected.")
 
             with app.app_context():
-                failed_after = get_db().execute(
-                    "SELECT COUNT(*) FROM activity_logs "
-                    "WHERE file_id = 1 AND action = 'download' AND result = 'failed'"
-                ).fetchone()[0]
+                failed_after = (
+                    get_db()
+                    .execute(
+                        "SELECT COUNT(*) FROM activity_logs "
+                        "WHERE file_id = 1 AND action = 'download' AND result = 'failed'"
+                    )
+                    .fetchone()[0]
+                )
 
             print("Failed attempt logged:", failed_after == failed_before + 1)
 
             copied_file.write_bytes(original_encrypted)
             restored = client.get(url)
-            print("Restored copy downloads correctly:",
-                  restored.status_code == 200 and restored.data == normal.data)
-            print("Original encrypted file unchanged:",
-                  original_path.read_bytes() == original_encrypted)
+            print(
+                "Restored copy downloads correctly:",
+                restored.status_code == 200 and restored.data == normal.data,
+            )
+            print(
+                "Original encrypted file unchanged:",
+                original_path.read_bytes() == original_encrypted,
+            )
     finally:
         app.instance_path = original_instance
         app.config["UPLOAD_FOLDER"] = original_folder
         app.testing = original_testing
 
-    print("Original database unchanged:",
-          hashlib.sha256(original_database.read_bytes()).digest() == database_hash)
+    print(
+        "Original database unchanged:",
+        hashlib.sha256(original_database.read_bytes()).digest() == database_hash,
+    )
 
 
 if __name__ == "__main__":

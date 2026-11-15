@@ -6,7 +6,10 @@ from flask import current_app, g
 
 def get_db():
     if "db" not in g:
-        database_path = Path(current_app.instance_path) / "app.sqlite3"
+        database_path = Path(
+            current_app.config.get("DATABASE")
+            or Path(current_app.instance_path) / "app.sqlite3"
+        )
 
         if not database_path.is_file():
             raise RuntimeError("Database missing. Run: python init_db.py")

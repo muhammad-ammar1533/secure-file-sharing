@@ -35,24 +35,37 @@ CREATE TABLE IF NOT EXISTS activity_logs (
     result TEXT NOT NULL CHECK (result IN ('success', 'denied', 'failed')),
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
+
+CREATE INDEX IF NOT EXISTS files_by_owner ON files(owner_id);
+CREATE INDEX IF NOT EXISTS logs_by_file ON activity_logs(file_id, action, result);
 """
 
-def main():
-    project_folder = Path(__file__).resolve().parent
-    database_path = project_folder / "instance" / "app.sqlite3"
-    database_path.parent.mkdir(exist_ok=True)
+
+def initialize_database(database_path):
+    database_path = Path(database_path)
+    database_path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    database_path.parent.chmod(0o700)
 
     with closing(sqlite3.connect(database_path)) as database:
         database.execute("PRAGMA foreign_keys = ON")
         database.executescript(SCHEMA)
 
         tables = database.execute(
-            "SELECT name FROM sqlite_master "
-            "WHERE type = 'table' ORDER BY name"
+            "SELECT name FROM sqlite_master " "WHERE type = 'table' ORDER BY name"
         ).fetchall()
 
+    database_path.chmod(0o600)
+    return [row[0] for row in tables]
+
+
+def main():
+    project_folder = Path(__file__).resolve().parent
+    database_path = project_folder / "instance" / "app.sqlite3"
+    tables = initialize_database(database_path)
+
     print("Database ready:", database_path)
-    print("Tables:", ", ".join(row[0] for row in tables))
+    print("Tables:", ", ".join(tables))
+
 
 if __name__ == "__main__":
     main()

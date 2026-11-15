@@ -1,15 +1,33 @@
 import os
 import sqlite3
+from io import BytesIO
 from pathlib import Path
 from uuid import uuid4
 
-from flask import Blueprint, current_app, flash, redirect, render_template, url_for
+from cryptography.exceptions import InvalidTag
+from flask import (
+    Blueprint,
+    abort,
+    current_app,
+    flash,
+    redirect,
+    render_template,
+    send_file,
+    url_for,
+)
 from flask_login import current_user, login_required
 from werkzeug.utils import secure_filename
 
+from access_control import (
+    get_accessible_file,
+    get_owned_file,
+    list_accessible_files,
+    valid_id,
+)
 from database import get_db
-from file_crypto import encrypt_bytes
-from forms import UploadForm
+from file_crypto import NONCE_SIZE, TAG_SIZE, decrypt_bytes, encrypt_bytes
+from forms import MAX_FILE_BYTES, ShareForm, UploadForm
+from user_session import login_manager
 
 files = Blueprint("files", __name__)
 
@@ -39,7 +57,9 @@ def upload():
 
             uploaded.stream.seek(0)
             content = uploaded.read()
-            encrypted = encrypt_bytes(content, stored_filename)
+            encrypted = encrypt_bytes(
+                content, stored_filename, current_app.config["ENCRYPTION_KEY_FILE"]
+            )
 
             descriptor = os.open(
                 stored_path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600
@@ -66,7 +86,9 @@ def upload():
                 try:
                     stored_path.unlink(missing_ok=True)
                 except OSError:
-                    current_app.logger.exception("Could not remove an incomplete upload.")
+                    current_app.logger.exception(
+                        "Could not remove an incomplete upload."
+                    )
 
             current_app.logger.exception("Upload failed.")
             form.file.errors.append("Upload failed. Please try again.")
@@ -82,12 +104,6 @@ def upload():
 def prevent_upload_page_caching(response):
     response.headers["Cache-Control"] = "no-store"
     return response
-
-
-from flask import abort
-
-from access_control import get_owned_file
-from forms import ShareForm
 
 
 @files.route("/files/<int:file_id>/sharing", methods=["GET", "POST"])
@@ -140,15 +156,13 @@ def manage_sharing(file_id):
         (file_id,),
     ).fetchall()
 
-    return render_template(
-        "sharing.html", file=file, form=form, recipients=recipients
-    )
+    return render_template("sharing.html", file=file, form=form, recipients=recipients)
 
 
 @files.route("/files/<int:file_id>/sharing/<int:user_id>/remove", methods=["POST"])
 @login_required
 def remove_access(file_id, user_id):
-    if get_owned_file(file_id, current_user.id) is None:
+    if not valid_id(user_id) or get_owned_file(file_id, current_user.id) is None:
         abort(404)
 
     database = get_db()
@@ -171,9 +185,6 @@ def remove_access(file_id, user_id):
     return redirect(url_for("files.manage_sharing", file_id=file_id))
 
 
-from access_control import list_accessible_files
-
-
 @files.route("/files")
 @login_required
 def list_files():
@@ -182,21 +193,11 @@ def list_files():
     )
 
 
-from io import BytesIO
-
-from cryptography.exceptions import InvalidTag
-from flask import send_file
-
-from access_control import get_accessible_file
-from file_crypto import NONCE_SIZE, TAG_SIZE, decrypt_bytes
-from user_session import login_manager
-
-
 def record_download(file_id, user_id, result):
     database = get_db()
     known_file = None
 
-    if 0 < file_id <= 9223372036854775807:
+    if valid_id(file_id):
         known_file = database.execute(
             "SELECT id FROM files WHERE id = ?", (file_id,)
         ).fetchone()
@@ -216,7 +217,7 @@ def download_file(file_id):
         return login_manager.unauthorized()
 
     file = None
-    if 0 < file_id <= 9223372036854775807:
+    if valid_id(file_id):
         file = get_accessible_file(file_id, current_user.id)
 
     if file is None:
@@ -230,6 +231,9 @@ def download_file(file_id):
         if path.parent != folder:
             raise ValueError("Invalid storage path.")
 
+        if not 0 <= file["file_size"] <= MAX_FILE_BYTES:
+            raise ValueError("Invalid file size record.")
+
         expected_size = file["file_size"] + NONCE_SIZE + TAG_SIZE
 
         with path.open("rb") as source:
@@ -238,7 +242,11 @@ def download_file(file_id):
         if len(encrypted) != expected_size:
             raise ValueError("Encrypted file size does not match.")
 
-        content = decrypt_bytes(encrypted, file["stored_filename"])
+        content = decrypt_bytes(
+            encrypted,
+            file["stored_filename"],
+            current_app.config["ENCRYPTION_KEY_FILE"],
+        )
 
         if len(content) != file["file_size"]:
             raise ValueError("Decrypted file size does not match.")

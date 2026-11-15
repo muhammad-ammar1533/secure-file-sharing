@@ -1,10 +1,13 @@
+import secrets
 import sqlite3
 
-from flask import Blueprint, flash, redirect, render_template, url_for
-from werkzeug.security import generate_password_hash
+from flask import Blueprint, flash, redirect, render_template, session, url_for
+from flask_login import current_user, login_required, login_user, logout_user
+from werkzeug.security import check_password_hash, generate_password_hash
 
 from database import get_db
-from forms import RegistrationForm
+from forms import LoginForm, RegistrationForm
+from user_session import User
 
 auth = Blueprint("auth", __name__)
 
@@ -41,18 +44,7 @@ def register():
     return render_template("register.html", form=form)
 
 
-import secrets
-
-from flask import session
-from flask_login import current_user, login_required, login_user
-from werkzeug.security import check_password_hash
-
-from forms import LoginForm
-from user_session import User
-
-DUMMY_PASSWORD_HASH = generate_password_hash(
-    secrets.token_urlsafe(32), method="scrypt"
-)
+DUMMY_PASSWORD_HASH = generate_password_hash(secrets.token_urlsafe(32), method="scrypt")
 
 
 @auth.route("/login", methods=["GET", "POST"])
@@ -100,9 +92,6 @@ def login():
 @login_required
 def dashboard():
     return render_template("dashboard.html")
-
-
-from flask_login import logout_user
 
 
 @auth.route("/logout", methods=["POST"])

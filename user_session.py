@@ -1,6 +1,7 @@
 from flask_login import LoginManager, UserMixin
 
 from database import get_db
+from access_control import valid_id
 
 login_manager = LoginManager()
 login_manager.login_view = "auth.login"
@@ -20,9 +21,16 @@ def load_user(user_id):
     except (TypeError, ValueError):
         return None
 
-    row = get_db().execute(
-        "SELECT id, username FROM users WHERE id = ?",
-        (numeric_id,),
-    ).fetchone()
+    if not valid_id(numeric_id):
+        return None
+
+    row = (
+        get_db()
+        .execute(
+            "SELECT id, username FROM users WHERE id = ?",
+            (numeric_id,),
+        )
+        .fetchone()
+    )
 
     return User(row) if row is not None else None
