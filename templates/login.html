@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Log in</title>
+</head>
+<body>
+    <h1>Log in</h1>
+
+    {% for message in get_flashed_messages() %}
+        <p role="status">{{ message }}</p>
+    {% endfor %}
+
+    {% if error %}
+        <p role="alert">{{ error }}</p>
+    {% endif %}
+
+    <form method="post" action="{{ url_for('auth.login') }}">
+        {{ form.hidden_tag() }}
+        {% for field in [form.username, form.password] %}
+            <p>
+                {{ field.label }}<br>
+                {{ field() }}
+                {% for message in field.errors %}
+                    <br><span role="alert">{{ message }}</span>
+                {% endfor %}
+            </p>
+        {% endfor %}
+        <p>{{ form.submit() }}</p>
+    </form>
+
+    <p><a href="{{ url_for('auth.register') }}">Create an account</a></p>
+</body>
+</html>
