@@ -31,3 +31,18 @@ app.register_blueprint(auth)
 @app.route("/")
 def home():
     return "<h1>Secure File Sharing</h1><p>Flask is working.</p>"
+
+
+from file_routes import files
+
+app.config["UPLOAD_FOLDER"] = Path(app.root_path) / "uploads"
+app.config["MAX_CONTENT_LENGTH"] = 11 * 1024 * 1024
+app.register_blueprint(files)
+
+
+@app.errorhandler(413)
+def file_too_large(error):
+    return (
+        "<h1>File too large</h1><p>Choose a file no larger than 10 MB.</p>",
+        413,
+    )

@@ -59,3 +59,38 @@ class LoginForm(FlaskForm):
     )
 
     submit = SubmitField("Log in")
+
+
+from flask_wtf.file import FileField, FileRequired, FileSize
+
+
+class UploadForm(FlaskForm):
+    file = FileField(
+        "Choose a file",
+        validators=[
+            FileRequired(message="Please choose a file."),
+            FileSize(
+                max_size=10 * 1024 * 1024,
+                message="Choose a file no larger than 10 MB.",
+            ),
+        ],
+    )
+
+    submit = SubmitField("Upload")
+
+
+class ShareForm(FlaskForm):
+    username = StringField(
+        "Username to share with",
+        filters=[lambda value: value.strip() if value else ""],
+        validators=[
+            InputRequired(),
+            Length(min=3, max=30),
+            Regexp(
+                r"\A[A-Za-z0-9_]+\Z",
+                message="Use letters, numbers, or underscores only.",
+            ),
+        ],
+    )
+
+    submit = SubmitField("Give access")
