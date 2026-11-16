@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Your account</title>
+</head>
+<body>
+    <h1>Your account</h1>
+    {% for message in get_flashed_messages() %}
+        <p role="status">{{ message }}</p>
+    {% endfor %}
+    <p>Signed in as {{ current_user.username }}.</p>
+
+    <p><a href="{{ url_for('files.list_files') }}">My files</a></p>
+    <p><a href="{{ url_for('files.upload') }}">Upload a file</a></p>
+
+    <form method="post" action="{{ url_for('auth.logout') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit">Log out</button>
+    </form>
+</body>
+</html>

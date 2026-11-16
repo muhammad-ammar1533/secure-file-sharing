@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>My files</title>
+</head>
+<body>
+    <h1>My files</h1>
+    <p>Files you own or that have been shared with you.</p>
+    <p>
+        <a href="{{ url_for('files.upload') }}">Upload a file</a> |
+        <a href="{{ url_for('auth.dashboard') }}">Your account</a>
+    </p>
+
+    {% for message in get_flashed_messages() %}
+        <p role="status">{{ message }}</p>
+    {% endfor %}
+
+    <table border="1" cellpadding="6">
+        <thead>
+            <tr>
+                <th>File</th>
+                <th>Owner</th>
+                <th>Size (bytes)</th>
+                <th>Uploaded (UTC)</th>
+                <th>Download</th>
+                <th>Sharing</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for file in file_rows %}
+                <tr>
+                    <td>{{ file.original_filename }}</td>
+                    <td>{{ file.owner_username }}</td>
+                    <td>{{ file.file_size }}</td>
+                    <td>{{ file.uploaded_at }}</td>
+                    <td>
+                        <a href="{{ url_for('files.download_file', file_id=file.id) }}">Download</a>
+                    </td>
+                    <td>
+                        {% if file.owner_id == current_user.id %}
+                            <a href="{{ url_for('files.manage_sharing', file_id=file.id) }}">Manage sharing</a>
+                        {% else %}
+                            Shared with you
+                        {% endif %}
+                    </td>
+                </tr>
+            {% else %}
+                <tr><td colspan="6">No files available.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</body>
+</html>

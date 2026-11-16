@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sharing permissions</title>
+</head>
+<body>
+    <h1>Sharing: {{ file.original_filename }}</h1>
+
+    {% for message in get_flashed_messages() %}
+        <p role="status">{{ message }}</p>
+    {% endfor %}
+
+    <h2>Give access</h2>
+    <form method="post"
+          action="{{ url_for('files.manage_sharing', file_id=file.id) }}">
+        {{ form.hidden_tag() }}
+        <p>{{ form.username.label }}<br>{{ form.username() }}</p>
+        {% for error in form.username.errors %}
+            <p role="alert">{{ error }}</p>
+        {% endfor %}
+        <p>{{ form.submit() }}</p>
+    </form>
+
+    <h2>Users with access</h2>
+    <ul>
+        {% for recipient in recipients %}
+            <li>
+                {{ recipient.username }}
+                <form method="post"
+                      action="{{ url_for('files.remove_access', file_id=file.id, user_id=recipient.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit">Remove access</button>
+                </form>
+            </li>
+        {% else %}
+            <li>No other users have access.</li>
+        {% endfor %}
+    </ul>
+
+    <p><a href="{{ url_for('auth.dashboard') }}">Back to your account</a></p>
+</body>
+</html>
