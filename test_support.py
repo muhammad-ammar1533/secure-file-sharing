@@ -7,11 +7,12 @@ from contextlib import contextmanager, redirect_stdout
 from html.parser import HTMLParser
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
-# Needed only to import the backwards-compatible default app in this process.
-os.environ.setdefault("SECRET_KEY", secrets.token_hex(32))
-
-from app import create_app
+# The default app is imported only for compatibility. Its import must not depend
+# on a real session secret or change the caller's environment.
+with patch.dict(os.environ, {"SECRET_KEY": secrets.token_hex(32)}):
+    from app import create_app
 from init_db import initialize_database
 from init_key import initialize_key
 
@@ -55,6 +56,10 @@ def isolated_app():
         application = create_app(
             {
                 "TESTING": True,
+                "RATE_LIMITS": False,
+                "REQUIRE_ANTIVIRUS": False,
+                "DOWNLOAD_CONFIRMATION": False,
+                "CLAMSCAN": "scanner-not-installed-for-unit-tests",
                 "SECRET_KEY": secrets.token_hex(32),
                 "DATABASE": database,
                 "UPLOAD_FOLDER": root / "uploads",

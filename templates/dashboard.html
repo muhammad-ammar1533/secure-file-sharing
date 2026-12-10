@@ -1,23 +1,18 @@
-<!doctype html>
-<html lang="en">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Your account</title>
-</head>
-<body>
+{% extends 'base.html' %}
+{% block title %}Your account | Secure File Sharing{% endblock %}
+{% block content %}
     <h1>Your account</h1>
-    {% for message in get_flashed_messages() %}
-        <p role="status">{{ message }}</p>
-    {% endfor %}
-    <p>Signed in as {{ current_user.username }}.</p>
-
-    <p><a href="{{ url_for('files.list_files') }}">My files</a></p>
-    <p><a href="{{ url_for('files.upload') }}">Upload a file</a></p>
-
-    <form method="post" action="{{ url_for('auth.logout') }}">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <button type="submit">Log out</button>
-    </form>
-</body>
-</html>
+    <p class="intro">Signed in as {{ current_user.username }}.</p>
+    <div class="dashboard-grid">
+        <section class="panel">
+            <h2>My files</h2>
+            <p>View your uploads, download shared files, and manage who has access.</p>
+            <a class="button" href="{{ url_for('files.list_files') }}">View my files</a>
+        </section>
+        <section class="panel">
+            <h2>Upload a file</h2>
+            <p>Choose a file to add to your account. You can share it with another user later.</p>
+            <a class="button secondary" href="{{ url_for('files.upload') }}">Upload a file</a>
+        </section>
+    </div>
+{% endblock %}

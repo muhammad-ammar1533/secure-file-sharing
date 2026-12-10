@@ -14,6 +14,7 @@ from flask import (
     render_template,
     send_file,
     url_for,
+    request,
 )
 from flask_login import current_user, login_required
 from werkzeug.utils import secure_filename
@@ -25,7 +26,10 @@ from access_control import (
     valid_id,
 )
 from database import get_db
-from file_crypto import NONCE_SIZE, TAG_SIZE, decrypt_bytes, encrypt_bytes
+from file_crypto import (NONCE_SIZE, TAG_SIZE, decrypt_bytes, encrypt_bytes,
+                         encrypt_file_bytes, decrypt_file_bytes, file_key_path)
+from file_safety import inspect_upload
+from request_limits import rate_limit
 from forms import MAX_FILE_BYTES, ShareForm, UploadForm
 from user_session import login_manager
 
@@ -38,6 +42,7 @@ def upload():
     form = UploadForm()
 
     if form.validate_on_submit():
+        rate_limit('upload', current_user.id, 30, 600)
         uploaded = form.file.data
         original_filename = secure_filename(uploaded.filename)
 
@@ -50,6 +55,7 @@ def upload():
         stored_path = folder / stored_filename
         database = get_db()
         file_created = False
+        key_created = False
 
         try:
             folder.mkdir(mode=0o700, exist_ok=True)
@@ -57,9 +63,23 @@ def upload():
 
             uploaded.stream.seek(0)
             content = uploaded.read()
-            encrypted = encrypt_bytes(
+            scan_status, scan_detail = inspect_upload(content, original_filename, current_app.config['CLAMSCAN'])
+            if scan_status == 'blocked' or (scan_status != 'clean' and current_app.config['REQUIRE_ANTIVIRUS']):
+                with database:
+                    database.execute("INSERT INTO activity_logs (user_id,action,result) VALUES (?, 'upload_blocked', 'denied')", (current_user.id,))
+                form.file.errors.append(scan_detail if scan_status == 'blocked' else 'Upload blocked: antivirus scanning must complete first.')
+                return render_template('upload.html', form=form), 400
+            database.execute('BEGIN IMMEDIATE')
+            used = database.execute('SELECT COALESCE(SUM(file_size),0) FROM files WHERE owner_id=?', (current_user.id,)).fetchone()[0]
+            if used + len(content) > current_app.config['USER_STORAGE_LIMIT']:
+                database.rollback()
+                form.file.errors.append('Your storage is full (50 MiB limit). Delete a file first.')
+                return render_template('upload.html', form=form), 413
+            encrypted = encrypt_file_bytes(
                 content, stored_filename, current_app.config["ENCRYPTION_KEY_FILE"]
             )
+
+            key_created = True
 
             descriptor = os.open(
                 stored_path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600
@@ -72,9 +92,9 @@ def upload():
             with database:
                 cursor = database.execute(
                     "INSERT INTO files "
-                    "(owner_id, original_filename, stored_filename, file_size) "
-                    "VALUES (?, ?, ?, ?)",
-                    (current_user.id, original_filename, stored_filename, len(content)),
+                    "(owner_id, original_filename, stored_filename, file_size, crypto_version, scan_status, scan_detail) "
+                    "VALUES (?, ?, ?, ?, 2, ?, ?)",
+                    (current_user.id, original_filename, stored_filename, len(content), scan_status, scan_detail),
                 )
                 database.execute(
                     "INSERT INTO activity_logs (user_id, file_id, action, result) "
@@ -82,6 +102,7 @@ def upload():
                     (current_user.id, cursor.lastrowid, "upload", "success"),
                 )
         except (OSError, RuntimeError, sqlite3.DatabaseError):
+            database.rollback()
             if file_created:
                 try:
                     stored_path.unlink(missing_ok=True)
@@ -90,6 +111,11 @@ def upload():
                         "Could not remove an incomplete upload."
                     )
 
+            if key_created:
+                try:
+                    file_key_path(stored_filename, current_app.config['ENCRYPTION_KEY_FILE']).unlink(missing_ok=True)
+                except OSError:
+                    current_app.logger.exception('Could not clean up unused file key.')
             current_app.logger.exception("Upload failed.")
             form.file.errors.append("Upload failed. Please try again.")
             return render_template("upload.html", form=form), 500
@@ -117,6 +143,8 @@ def manage_sharing(file_id):
     form = ShareForm()
 
     if form.validate_on_submit():
+        if file['reported'] or file['scan_status'] == 'blocked':
+            abort(409, description='This file is blocked. Delete it and upload a trusted replacement.')
         recipient = database.execute(
             "SELECT id, username FROM users WHERE username = ?",
             (form.username.data,),
@@ -210,7 +238,7 @@ def record_download(file_id, user_id, result):
         )
 
 
-@files.route("/files/<int:file_id>/download")
+@files.route("/files/<int:file_id>/download", methods=["GET", "POST"])
 def download_file(file_id):
     if not current_user.is_authenticated:
         record_download(file_id, None, "denied")
@@ -223,6 +251,16 @@ def download_file(file_id):
     if file is None:
         record_download(file_id, current_user.id, "denied")
         abort(404)
+
+    if file['reported'] or file['scan_status'] == 'blocked':
+        record_download(file_id, current_user.id, 'denied')
+        abort(409, description='This file was blocked or reported as suspicious. Downloads are paused.')
+    if current_app.config['REQUIRE_ANTIVIRUS'] and file['scan_status'] != 'clean':
+        abort(409, description='This file needs a completed antivirus scan before downloading.')
+    if file['crypto_version'] != 2:
+        abort(409, description='This older file needs upgrading. Run python setup_project.py first.')
+    if request.method in ('GET', 'HEAD') and current_app.config.get('DOWNLOAD_CONFIRMATION', True):
+        return render_template('download.html', file=file)
 
     try:
         folder = Path(current_app.config["UPLOAD_FOLDER"]).resolve()
@@ -242,7 +280,7 @@ def download_file(file_id):
         if len(encrypted) != expected_size:
             raise ValueError("Encrypted file size does not match.")
 
-        content = decrypt_bytes(
+        content = decrypt_file_bytes(
             encrypted,
             file["stored_filename"],
             current_app.config["ENCRYPTION_KEY_FILE"],
@@ -272,3 +310,50 @@ def download_file(file_id):
     response.headers["X-Content-Type-Options"] = "nosniff"
     record_download(file_id, current_user.id, "success")
     return response
+
+
+@files.route('/files/<int:file_id>/report', methods=['POST'])
+@login_required
+def report_file(file_id):
+    if get_accessible_file(file_id, current_user.id) is None:
+        abort(404)
+    db=get_db()
+    with db:
+        db.execute('UPDATE files SET reported=1 WHERE id=?', (file_id,))
+        db.execute("INSERT INTO activity_logs (user_id,file_id,action,result) VALUES (?,?,'report','success')", (current_user.id,file_id))
+    flash('File reported. Downloads and new sharing are now blocked for everyone, including the owner.')
+    return redirect(url_for('files.list_files'))
+
+
+@files.route('/files/<int:file_id>/delete', methods=['GET','POST'])
+@login_required
+def delete_file(file_id):
+    file=get_owned_file(file_id,current_user.id)
+    if file is None:
+        abort(404)
+    if request.method=='GET':
+        return render_template('delete.html',file=file)
+    folder=Path(current_app.config['UPLOAD_FOLDER']).resolve()
+    path=(folder/file['stored_filename']).resolve()
+    if path.parent!=folder:
+        abort(409,description='Invalid storage path.')
+    key=file_key_path(file['stored_filename'],current_app.config['ENCRYPTION_KEY_FILE'])
+    db=get_db()
+    with db:
+        db.execute('DELETE FROM files WHERE id=?',(file_id,))
+        db.execute("INSERT INTO activity_logs (user_id,action,result) VALUES (?,'delete','success')",(current_user.id,))
+    try:
+        path.unlink(missing_ok=True);key.unlink(missing_ok=True)
+    except OSError:
+        current_app.logger.exception('File record deleted, but private disk cleanup needs attention.')
+        flash('Access removed, but disk cleanup failed. Ask the person running the app to check storage.')
+    else:
+        flash('File deleted. Sharing permissions and its file key were removed.')
+    return redirect(url_for('files.list_files'))
+
+
+@files.route('/activity')
+@login_required
+def activity():
+    rows=get_db().execute('SELECT action,result,created_at FROM activity_logs WHERE user_id=? ORDER BY id DESC LIMIT 100', (current_user.id,)).fetchall()
+    return render_template('activity.html',rows=rows)

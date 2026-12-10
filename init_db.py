@@ -49,6 +49,18 @@ def initialize_database(database_path):
     with closing(sqlite3.connect(database_path)) as database:
         database.execute("PRAGMA foreign_keys = ON")
         database.executescript(SCHEMA)
+        columns = {row[1] for row in database.execute('PRAGMA table_info(files)')}
+        for name, definition in (
+            ('crypto_version', 'INTEGER NOT NULL DEFAULT 1'),
+            ('scan_status', "TEXT NOT NULL DEFAULT 'unscanned'"),
+            ('scan_detail', "TEXT NOT NULL DEFAULT 'Existing file: no antivirus scan recorded.'"),
+            ('reported', 'INTEGER NOT NULL DEFAULT 0'),
+        ):
+            if name not in columns:
+                database.execute(f'ALTER TABLE files ADD COLUMN {name} {definition}')
+        database.execute('CREATE TABLE IF NOT EXISTS rate_events (bucket TEXT NOT NULL, created_at REAL NOT NULL)')
+        database.execute('CREATE INDEX IF NOT EXISTS rate_events_lookup ON rate_events(bucket, created_at)')
+        database.commit()
 
         tables = database.execute(
             "SELECT name FROM sqlite_master " "WHERE type = 'table' ORDER BY name"

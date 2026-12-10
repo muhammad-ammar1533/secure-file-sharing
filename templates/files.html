@@ -1,55 +1,57 @@
-<!doctype html>
-<html lang="en">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>My files</title>
-</head>
-<body>
-    <h1>My files</h1>
-    <p>Files you own or that have been shared with you.</p>
-    <p>
-        <a href="{{ url_for('files.upload') }}">Upload a file</a> |
-        <a href="{{ url_for('auth.dashboard') }}">Your account</a>
-    </p>
-
-    {% for message in get_flashed_messages() %}
-        <p role="status">{{ message }}</p>
-    {% endfor %}
-
-    <table border="1" cellpadding="6">
-        <thead>
-            <tr>
-                <th>File</th>
-                <th>Owner</th>
-                <th>Size (bytes)</th>
-                <th>Uploaded (UTC)</th>
-                <th>Download</th>
-                <th>Sharing</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for file in file_rows %}
-                <tr>
-                    <td>{{ file.original_filename }}</td>
-                    <td>{{ file.owner_username }}</td>
-                    <td>{{ file.file_size }}</td>
-                    <td>{{ file.uploaded_at }}</td>
-                    <td>
-                        <a href="{{ url_for('files.download_file', file_id=file.id) }}">Download</a>
-                    </td>
-                    <td>
-                        {% if file.owner_id == current_user.id %}
-                            <a href="{{ url_for('files.manage_sharing', file_id=file.id) }}">Manage sharing</a>
-                        {% else %}
-                            Shared with you
-                        {% endif %}
-                    </td>
-                </tr>
-            {% else %}
-                <tr><td colspan="6">No files available.</td></tr>
-            {% endfor %}
-        </tbody>
-    </table>
-</body>
-</html>
+{% extends 'base.html' %}
+{% block title %}My files | Secure File Sharing{% endblock %}
+{% block content %}
+    <div class="page-heading">
+        <div>
+            <h1>My files</h1>
+            <p class="intro">Files you own or that have been shared with you.</p>
+        </div>
+        <a class="button" href="{{ url_for('files.upload') }}">Upload a file</a>
+    </div>
+    {% if file_rows %}
+        <div class="panel table-panel">
+            <div class="table-scroll" role="region" aria-label="File list" tabindex="0">
+                <table>
+                    <caption class="visually-hidden">Files available to your account</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">File</th>
+                            <th scope="col">Owner</th>
+                            <th scope="col">Size (bytes)</th>
+                            <th scope="col">Uploaded (UTC)</th>
+                            <th scope="col">Safety</th>
+                            <th scope="col">Download</th>
+                            <th scope="col">Sharing</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for file in file_rows %}
+                            <tr>
+                                <td class="filename">{{ file.original_filename }}</td>
+                                <td>{{ file.owner_username }}</td>
+                                <td class="number">{{ '{:,}'.format(file.file_size) }}</td>
+                                <td class="date">{{ file.uploaded_at }}</td>
+                                <td><strong>{{ 'Blocked: reported' if file.reported else ('Blocked' if file.scan_status == 'blocked' else ('No known threat found' if file.scan_status == 'clean' else 'Not antivirus scanned')) }}</strong></td>
+                                <td><a class="button secondary small" href="{{ url_for('files.download_file', file_id=file.id) }}">Check &amp; download<span class="visually-hidden"> {{ file.original_filename }}</span></a></td>
+                                <td>
+                                    {% if file.owner_id == current_user.id %}
+                                        <a href="{{ url_for('files.delete_file', file_id=file.id) }}">Delete</a><br>
+                                        <a href="{{ url_for('files.manage_sharing', file_id=file.id) }}">Manage sharing<span class="visually-hidden"> for {{ file.original_filename }}</span></a>
+                                    {% else %}
+                                        <span class="shared-label">Shared with you</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    {% else %}
+        <section class="panel empty-state">
+            <h2>No files available.</h2>
+            <p>Upload your first file, or ask another user to share one with you.</p>
+            <a class="button secondary" href="{{ url_for('files.upload') }}">Upload a file</a>
+        </section>
+    {% endif %}
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Before you download</h1>
+<section class="panel">
+<h2>{{ file.original_filename }}</h2>
+<p><strong>{{ 'No known threat found at upload' if file.scan_status == 'clean' else 'Not antivirus scanned' }}</strong></p>
+<p>{{ file.scan_detail }}</p>
+<p>Only open files from people you trust. Encryption does not make a harmful file safe.</p>
+<form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="button">{{ 'Download file' if file.scan_status == 'clean' else 'I understand, download anyway' }}</button></form>
+</section>
+<form method="post" action="{{ url_for('files.report_file',file_id=file.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><p>Something suspicious? Reporting pauses downloads for everyone.</p><button class="button danger">Report suspicious file</button></form>
+<p><a href="{{ url_for('files.list_files') }}">Back to my files</a></p>
+{% endblock %}

@@ -1,0 +1,61 @@
+test_aes_random_nonce_aad_and_wrong_key (test_security.SecurityTests.test_aes_random_nonce_aad_and_wrong_key) ... ok
+test_anonymous_pages_and_download_denied (test_security.SecurityTests.test_anonymous_pages_and_download_denied) ... ok
+test_empty_file_round_trip (test_security.SecurityTests.test_empty_file_round_trip) ... ok
+test_encrypted_binary_upload_owner_and_private_permissions (test_security.SecurityTests.test_encrypted_binary_upload_owner_and_private_permissions) ... ok
+test_failed_login_generic_message_and_audit (test_security.SecurityTests.test_failed_login_generic_message_and_audit) ... ok
+test_grant_download_revoke_existing_url (test_security.SecurityTests.test_grant_download_revoke_existing_url) ... ok
+test_grant_is_idempotent_and_scoped_to_one_file (test_security.SecurityTests.test_grant_is_idempotent_and_scoped_to_one_file) ... ok
+test_home_redirects_to_login_or_dashboard (test_security.SecurityTests.test_home_redirects_to_login_or_dashboard) ... ok
+test_huge_and_missing_file_ids_do_not_crash (test_security.SecurityTests.test_huge_and_missing_file_ids_do_not_crash) ... ok
+test_login_case_insensitive_and_cookie_flags (test_security.SecurityTests.test_login_case_insensitive_and_cookie_flags) ... ok
+test_logout_requires_csrf_post_and_ends_session (test_security.SecurityTests.test_logout_requires_csrf_post_and_ends_session) ... ok
+test_missing_csrf_cannot_mutate (test_security.SecurityTests.test_missing_csrf_cannot_mutate) ... ok
+test_missing_key_or_ciphertext_returns_unavailable (test_security.SecurityTests.test_missing_key_or_ciphertext_returns_unavailable) ... ok
+test_nonce_ciphertext_tag_changes_rejected_and_logged (test_security.SecurityTests.test_nonce_ciphertext_tag_changes_rejected_and_logged) ... ok
+test_outsider_cannot_list_download_or_manage (test_security.SecurityTests.test_outsider_cannot_list_download_or_manage) ... ok
+test_owner_download_exact_bytes_and_headers (test_security.SecurityTests.test_owner_download_exact_bytes_and_headers) ... ok
+test_registration_hashes_and_logs_password (test_security.SecurityTests.test_registration_hashes_and_logs_password) ... ok
+test_registration_rejects_duplicate_case (test_security.SecurityTests.test_registration_rejects_duplicate_case) ... ok
+test_registration_rejects_invalid_inputs (test_security.SecurityTests.test_registration_rejects_invalid_inputs) ... ok
+test_setup_preserves_key_and_database (test_security.SecurityTests.test_setup_preserves_key_and_database) ... ok
+test_setup_refuses_replacing_lost_or_invalid_key (test_security.SecurityTests.test_setup_refuses_replacing_lost_or_invalid_key) ... ok
+test_shared_user_cannot_grant_or_revoke (test_security.SecurityTests.test_shared_user_cannot_grant_or_revoke) ... ok
+test_tampered_and_invalid_user_sessions_denied (test_security.SecurityTests.test_tampered_and_invalid_user_sessions_denied) ... ok
+test_truncated_appended_and_swapped_ciphertext_rejected (test_security.SecurityTests.test_truncated_appended_and_swapped_ciphertext_rejected) ... ok
+test_unauthorized_check_precedes_decryption (test_security.SecurityTests.test_unauthorized_check_precedes_decryption) ... ok
+test_unknown_recipient_and_self_share_rejected (test_security.SecurityTests.test_unknown_recipient_and_self_share_rejected) ... ok
+test_untrusted_storage_path_and_size_rejected (test_security.SecurityTests.test_untrusted_storage_path_and_size_rejected) ... ok
+test_upload_above_file_limit_rejected (test_security.SecurityTests.test_upload_above_file_limit_rejected) ... ok
+test_upload_above_request_limit_rejected (test_security.SecurityTests.test_upload_above_request_limit_rejected) ... <frozen importlib._bootstrap>:1412: ResourceWarning: unclosed file <_io.FileIO name=3 mode='rb+' closefd=True>
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_upload_at_maximum_size (test_security.SecurityTests.test_upload_at_maximum_size) ... /workspace/scratch/bf80678605ec/preflight/venv/lib/python3.12/site-packages/werkzeug/routing/rules.py:117: ResourceWarning: unclosed file <_io.FileIO name=3 mode='rb+' closefd=True>
+  for item in _converter_args_re.finditer(argstr):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_upload_failure_rolls_back_file_metadata_and_audit (test_security.SecurityTests.test_upload_failure_rolls_back_file_metadata_and_audit) ... ok
+test_upload_invalid_name_and_missing_file_rejected (test_security.SecurityTests.test_upload_invalid_name_and_missing_file_rejected) ... ok
+test_upload_missing_key_and_collision_keep_existing_data (test_security.SecurityTests.test_upload_missing_key_and_collision_keep_existing_data) ... ok
+test_activity_is_private_and_csp_present (test_upgrades.UpgradeTests.test_activity_is_private_and_csp_present) ... ok
+test_corrupt_legacy_migration_does_not_overwrite_original (test_upgrades.UpgradeTests.test_corrupt_legacy_migration_does_not_overwrite_original) ... ok
+test_dangerous_extensions_disguised_executable_and_eicar_blocked (test_upgrades.UpgradeTests.test_dangerous_extensions_disguised_executable_and_eicar_blocked) ... ok
+test_delete_removes_file_key_permissions_and_preserves_audit (test_upgrades.UpgradeTests.test_delete_removes_file_key_permissions_and_preserves_audit) ... ok
+test_docx_macro_and_archive_checks (test_upgrades.UpgradeTests.test_docx_macro_and_archive_checks) ... ok
+test_failed_upload_removes_key_as_well_as_ciphertext (test_upgrades.UpgradeTests.test_failed_upload_removes_key_as_well_as_ciphertext) ... ok
+test_files_have_independent_keys_and_key_substitution_fails (test_upgrades.UpgradeTests.test_files_have_independent_keys_and_key_substitution_fails) ... ok
+test_legacy_dangerous_file_migrates_but_remains_blocked (test_upgrades.UpgradeTests.test_legacy_dangerous_file_migrates_but_remains_blocked) ... ok
+test_login_throttle_is_persistent_across_clients (test_upgrades.UpgradeTests.test_login_throttle_is_persistent_across_clients) ... ok
+test_migration_preserves_bytes_accounts_permissions_and_is_idempotent (test_upgrades.UpgradeTests.test_migration_preserves_bytes_accounts_permissions_and_is_idempotent) ... ok
+test_new_files_do_not_depend_on_shared_legacy_key (test_upgrades.UpgradeTests.test_new_files_do_not_depend_on_shared_legacy_key) ... ok
+test_post_download_rechecks_revoked_permission (test_upgrades.UpgradeTests.test_post_download_rechecks_revoked_permission) ... ok
+test_report_and_delete_reject_outsider (test_upgrades.UpgradeTests.test_report_and_delete_reject_outsider) ... ok
+test_report_blocks_owner_recipient_and_further_sharing (test_upgrades.UpgradeTests.test_report_blocks_owner_recipient_and_further_sharing) ... ok
+test_scanner_outcomes_and_timeout_are_not_mislabeled_clean (test_upgrades.UpgradeTests.test_scanner_outcomes_and_timeout_are_not_mislabeled_clean) ... ok
+test_storage_quota (test_upgrades.UpgradeTests.test_storage_quota) ... ok
+test_strict_antivirus_mode_refuses_unscanned_upload (test_upgrades.UpgradeTests.test_strict_antivirus_mode_refuses_unscanned_upload) ... ok
+test_warning_confirmation_and_post_csrf (test_upgrades.UpgradeTests.test_warning_confirmation_and_post_csrf) ... ok
+
+----------------------------------------------------------------------
+Ran 51 tests in 6.826s
+
+OK

@@ -1,0 +1,10 @@
+test_fresh_setup_is_repeatable_and_preserves_private_files (__main__.FinalChecks.test_fresh_setup_is_repeatable_and_preserves_private_files) ... ok
+test_owner_confirmed_download_matches_original (__main__.FinalChecks.test_owner_confirmed_download_matches_original) ... ok
+test_recipient_cannot_delete_shared_file (__main__.FinalChecks.test_recipient_cannot_delete_shared_file) ... ok
+test_setup_uses_configured_scanner_for_legacy_conversion (__main__.FinalChecks.test_setup_uses_configured_scanner_for_legacy_conversion) ... ok
+test_strict_mode_blocks_already_unscanned_download (__main__.FinalChecks.test_strict_mode_blocks_already_unscanned_download) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.780s
+
+OK

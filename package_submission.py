@@ -7,8 +7,28 @@ from zipfile import ZIP_DEFLATED, ZipFile
 ROOT = Path(__file__).resolve().parent
 SOURCE_FILES = (
     ".gitignore",
+    ".github/workflows/tests.yml",
+    "test_project_tools.py",
+    "GITHUB_README.md",
+    "WINDOWS_SETUP.md",
+    "PROJECT_CHECKS.md",
+    "test_results/github_ready_tests.txt",
+    "test_results/github_ready_browser.txt",
+    "test_results/github_ready_summary.json",
     ".env.example",
     "app.py",
+    "file_safety.py",
+    "request_limits.py",
+    "migrate_files.py",
+    "test_upgrades.py",
+    "UPGRADE_GUIDE.md",
+    "test_results/upgrade_test_output.txt",
+    "test_results/upgrade_verification.json",
+    "benchmark_results/per_file_keys.csv",
+    "templates/download.html",
+    "templates/delete.html",
+    "templates/activity.html",
+    "templates/error.html",
     "auth.py",
     "forms.py",
     "user_session.py",
@@ -27,11 +47,16 @@ SOURCE_FILES = (
     "benchmark_http.py",
     "package_submission.py",
     "README.md",
+    "EVIDENCE_GUIDE.md",
+    "requirements-tested.txt",
+    "test_results/final_browser_checks.txt",
+    "test_results/final_additional_checks.txt",
+    "test_results/final_setup_checks.py",
     "START_HERE.md",
-    "REVIEW_NOTES.md",
-    "REPORT_PROMPTS.md",
-    "PRESENTATION_PLAN.md",
     "SUBMISSION_CHECKLIST.md",
+    "static/style.css",
+    "templates/base.html",
+    "templates/_forms.html",
     "templates/dashboard.html",
     "templates/files.html",
     "templates/login.html",
@@ -77,7 +102,7 @@ def main():
     count = build_package(args.output)
     print(f"Packaged {count} files:", args.output.resolve())
     print("Private settings, keys, databases and uploaded files are excluded.")
-    print("Submit your own final report and PowerPoint separately.")
+    print("Source package ready. Follow the current assignment instructions for report submission.")
 
 
 if __name__ == "__main__":

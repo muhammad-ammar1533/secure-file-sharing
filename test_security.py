@@ -17,7 +17,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 
 from test_support import TEST_PASSWORD, client_token, isolated_app
 from database import get_db
-from file_crypto import decrypt_bytes, encrypt_bytes
+from file_crypto import decrypt_bytes, encrypt_bytes, decrypt_file_bytes, file_key_path
 from forms import MAX_FILE_BYTES
 from init_db import initialize_database
 from init_key import initialize_key
@@ -233,7 +233,7 @@ class SecurityTests(unittest.TestCase):
         self.assertEqual(len(encrypted), len(payload) + 28)
         self.assertNotIn(payload, encrypted)
         self.assertEqual(
-            decrypt_bytes(encrypted, path.name, self.app.config["ENCRYPTION_KEY_FILE"]),
+            decrypt_file_bytes(encrypted, path.name, self.app.config["ENCRYPTION_KEY_FILE"]),
             payload,
         )
         if os.name != "nt":
@@ -303,7 +303,7 @@ class SecurityTests(unittest.TestCase):
     def test_owner_download_exact_bytes_and_headers(self):
         self.login()
         payload = b"\x00private\xff" * 100
-        row = self.uploaded(payload, "test.html")
+        row = self.uploaded(payload, "test.bin")
         response = self.client.get(f"/files/{row['id']}/download")
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.data, payload)
@@ -450,7 +450,7 @@ class SecurityTests(unittest.TestCase):
         other = self.app.test_client()
         self.login("outsideruser", other)
         with patch(
-            "file_routes.decrypt_bytes",
+            "file_routes.decrypt_file_bytes",
             side_effect=AssertionError("decryption must not run"),
         ):
             self.assertEqual(other.get(f"/files/{row['id']}/download").status_code, 404)
@@ -458,7 +458,7 @@ class SecurityTests(unittest.TestCase):
     def test_missing_key_or_ciphertext_returns_unavailable(self):
         self.login()
         row = self.uploaded()
-        key_path = self.app.config["ENCRYPTION_KEY_FILE"]
+        key_path = file_key_path(row["stored_filename"], self.app.config["ENCRYPTION_KEY_FILE"])
         key = key_path.read_bytes()
         key_path.unlink()
         self.assertEqual(
@@ -510,8 +510,8 @@ class SecurityTests(unittest.TestCase):
             self.assertEqual(self.upload().status_code, 500)
         self.assertEqual(path.read_bytes(), original)
         self.app.config["ENCRYPTION_KEY_FILE"].unlink()
-        self.assertEqual(self.upload().status_code, 500)
-        self.assertEqual(len(self.rows("SELECT * FROM files")), 1)
+        self.assertEqual(self.upload().status_code, 200)
+        self.assertEqual(len(self.rows("SELECT * FROM files")), 2)
         self.assertEqual(path.read_bytes(), original)
 
     def test_aes_random_nonce_aad_and_wrong_key(self):

@@ -1,0 +1,16 @@
+{% macro field_row(field, autocomplete=None, help_text=None) %}
+    <div class="field">
+        {{ field.label }}
+        {% if autocomplete %}
+            {{ field(autocomplete=autocomplete, aria_invalid='true' if field.errors else 'false', aria_describedby=field.id ~ '-notes') }}
+        {% else %}
+            {{ field(aria_invalid='true' if field.errors else 'false', aria_describedby=field.id ~ '-notes') }}
+        {% endif %}
+        <div id="{{ field.id }}-notes">
+            {% if help_text %}<p class="field-help">{{ help_text }}</p>{% endif %}
+            {% for error in field.errors %}
+                <p class="field-error" role="alert">{{ error }}</p>
+            {% endfor %}
+        </div>
+    </div>
+{% endmacro %}

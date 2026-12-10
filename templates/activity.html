@@ -1,0 +1,1 @@
+{% extends 'base.html' %}{% block content %}<h1>Your recent activity</h1><p>Your last 100 recorded actions.</p><table><tr><th>Action</th><th>Result</th><th>Time (UTC)</th></tr>{% for row in rows %}<tr><td>{{ row.action }}</td><td>{{ row.result }}</td><td>{{ row.created_at }}</td></tr>{% endfor %}</table>{% endblock %}

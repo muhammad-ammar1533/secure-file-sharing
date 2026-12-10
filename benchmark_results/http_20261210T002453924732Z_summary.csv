@@ -1,0 +1,6 @@
+size,file_size_bytes,repeats,upload_http_ms,download_http_ms,plaintext_upload_http_ms,plaintext_download_http_ms,paired_upload_delta_ms,paired_download_delta_ms,sha256_verified,python_version,platform,cryptography_version
+1 KiB,1024,10,4.261,1.450,4.136,1.335,0.029,0.108,True,3.12.16,Linux-6.18.64-x86_64-with-glibc2.41,50.0.0
+100 KiB,102400,10,4.688,1.644,4.768,1.557,-0.041,0.101,True,3.12.16,Linux-6.18.64-x86_64-with-glibc2.41,50.0.0
+1 MiB,1048576,10,6.950,2.597,6.334,2.555,0.450,0.158,True,3.12.16,Linux-6.18.64-x86_64-with-glibc2.41,50.0.0
+5 MiB,5242880,10,32.000,8.812,14.693,9.645,17.007,-1.291,True,3.12.16,Linux-6.18.64-x86_64-with-glibc2.41,50.0.0
+10 MiB,10485760,10,45.640,34.734,25.911,22.469,17.792,13.473,True,3.12.16,Linux-6.18.64-x86_64-with-glibc2.41,50.0.0

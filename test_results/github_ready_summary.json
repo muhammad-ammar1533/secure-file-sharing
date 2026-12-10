@@ -1,0 +1,20 @@
+{
+  "checked_at_utc": "2026-12-10T02:24:04.314643+00:00",
+  "environment": "Linux, Python 3.12.16",
+  "main_test_command": "python -m unittest test_security test_upgrades test_project_tools -v",
+  "security_tests": 51,
+  "project_tool_tests": 8,
+  "tests_run": 59,
+  "failures": 0,
+  "errors": 0,
+  "additional_checks": 5,
+  "fresh_setup": "passed, including routes registered with generated local settings",
+  "browser_workflow": "passed using the default fresh-setup application and three separate browser sessions",
+  "head_confirmation": "HEAD returns warning-page headers without decryption or a success log",
+  "strict_environment_test": "former failing owner-download test passes with REQUIRE_ANTIVIRUS=1 and an empty external SECRET_KEY",
+  "git_private_paths": "ignored; excluded from source allowlist",
+  "antivirus": "live ClamAV engine/database unavailable; simulated scanner branches and direct basic-blocking/strict-mode tests",
+  "github_actions": "Linux, macOS and Windows jobs included; remote jobs have not run yet",
+  "github_upload": "prepared locally; remote repository unchanged",
+  "windows": "Windows setup guide included; system environment preserved for subprocess tests; SQLite test handles explicitly closed; Windows CI job configured, native Windows run pending"
+}

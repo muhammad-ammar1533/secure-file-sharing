@@ -38,7 +38,7 @@ def plaintext_control():
     routes. This benchmark's server handles one request at a time.
     """
     stack = ExitStack()
-    for target in ("encrypt_bytes", "decrypt_bytes"):
+    for target in ("encrypt_file_bytes", "decrypt_file_bytes"):
         stack.enter_context(
             patch(f"file_routes.{target}", lambda data, reference, key: data)
         )
@@ -72,6 +72,7 @@ def multipart(token, name, payload):
 def run_benchmark(repeats=3, quick=False):
     summary, trials = [], []
     with isolated_app() as (application, root):
+        application.config["USER_STORAGE_LIMIT"] = 2 * 1024 * 1024 * 1024
         server = make_server("127.0.0.1", 0, application, request_handler=QuietHandler)
         thread = Thread(target=server.serve_forever, daemon=True)
         thread.start()

@@ -5,6 +5,8 @@ from flask import Blueprint, flash, redirect, render_template, session, url_for
 from flask_login import current_user, login_required, login_user, logout_user
 from werkzeug.security import check_password_hash, generate_password_hash
 
+from request_limits import rate_limit
+from flask import request
 from database import get_db
 from forms import LoginForm, RegistrationForm
 from user_session import User
@@ -17,6 +19,7 @@ def register():
     form = RegistrationForm()
 
     if form.validate_on_submit():
+        rate_limit('register', request.remote_addr, 10, 3600)
         database = get_db()
 
         try:
@@ -56,6 +59,8 @@ def login():
     error = None
 
     if form.validate_on_submit():
+        rate_limit('login-ip', request.remote_addr, 30, 600)
+        rate_limit('login-account', form.username.data.casefold(), 10, 600)
         database = get_db()
         row = database.execute(
             "SELECT id, username, password_hash FROM users WHERE username = ?",

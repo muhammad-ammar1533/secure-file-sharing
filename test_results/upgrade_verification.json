@@ -1,0 +1,24 @@
+{
+  "timestamp_utc": "2026-12-10T01:52:30.024985+00:00",
+  "python_version": "3.12.16",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "suite": "python -m unittest test_security test_upgrades -v",
+  "tests_run": 51,
+  "failures": 0,
+  "errors": 0,
+  "passed": true,
+  "data": "synthetic accounts, temporary database, keys and files",
+  "dependencies": {
+    "Flask": "3.1.3",
+    "Flask-Login": "0.6.3",
+    "Flask-WTF": "1.3.0",
+    "cryptography": "50.0.2",
+    "python-dotenv": "1.2.4",
+    "Werkzeug": "3.1.9",
+    "WTForms": "3.3.2"
+  },
+  "browser_workflow": "passed; full workflow with real confirmation and rate limits enabled",
+  "additional_checks": 5,
+  "antivirus": "no real ClamAV engine/database available; scanner outcomes simulated; basic blocking and strict mode directly tested",
+  "report_benchmark": "http_20261210T002453924732Z_summary.csv and matching trials; per_file_keys.csv"
+}

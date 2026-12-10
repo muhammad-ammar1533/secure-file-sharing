@@ -1,33 +1,18 @@
-<!doctype html>
-<html lang="en">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Create account</title>
-</head>
-<body>
-    <h1>Create account</h1>
-    <p>Username: 3–30 letters, numbers, or underscores.</p>
-    <p>Password: 15–128 characters.</p>
-
-    {% for message in get_flashed_messages() %}
-        <p role="status">{{ message }}</p>
-    {% endfor %}
-
-    <form method="post" action="{{ url_for('auth.register') }}">
-        {{ form.hidden_tag() }}
-
-        {% for field in [form.username, form.password, form.confirm_password] %}
-            <p>
-                {{ field.label }}<br>
-                {{ field() }}
-                {% for error in field.errors %}
-                    <br><span role="alert">{{ error }}</span>
-                {% endfor %}
-            </p>
-        {% endfor %}
-
-        <p>{{ form.submit() }}</p>
-    </form>
-</body>
-</html>
+{% extends 'base.html' %}
+{% from '_forms.html' import field_row %}
+{% block title %}Create account | Secure File Sharing{% endblock %}
+{% block page_class %}form-page{% endblock %}
+{% block content %}
+    <section class="panel form-panel">
+        <h1>Create account</h1>
+        <p class="intro">Create an account to upload and share your files.</p>
+        <form method="post" action="{{ url_for('auth.register') }}">
+            {{ form.hidden_tag() }}
+            {{ field_row(form.username, 'username', 'Use 3–30 letters, numbers, or underscores.') }}
+            {{ field_row(form.password, 'new-password', 'Use 15–128 characters.') }}
+            {{ field_row(form.confirm_password, 'new-password') }}
+            {{ form.submit(class_='button full-width') }}
+        </form>
+        <p class="form-footer">Already have an account? <a href="{{ url_for('auth.login') }}">Log in</a></p>
+    </section>
+{% endblock %}

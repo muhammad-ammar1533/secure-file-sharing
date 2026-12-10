@@ -1,0 +1,6 @@
+size,encrypt_with_key_creation_ms,decrypt_ms,overhead_bytes
+1 KiB,0.059,0.026,28
+100 KiB,0.066,0.035,28
+1 MiB,0.65,0.308,28
+5 MiB,1.164,0.999,28
+10 MiB,2.911,2.714,28

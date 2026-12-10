@@ -1,0 +1,7 @@
+mode,size,file_size_bytes,trial,upload_http_ms,download_http_ms,sha256_verified
+aes_gcm,1 KiB,1024,1,4.590853,1.739135,True
+plaintext_control,1 KiB,1024,1,5.511639,1.477187,True
+plaintext_control,1 KiB,1024,2,4.785636,1.844010,True
+aes_gcm,1 KiB,1024,2,5.570848,1.636263,True
+aes_gcm,1 KiB,1024,3,5.521624,1.624565,True
+plaintext_control,1 KiB,1024,3,5.488125,1.467212,True

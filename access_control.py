@@ -48,7 +48,7 @@ def list_accessible_files(user_id):
     return (
         get_db()
         .execute(
-            "SELECT f.id, f.owner_id, f.original_filename, f.file_size, "
+            "SELECT f.id, f.owner_id, f.original_filename, f.file_size, f.crypto_version, f.scan_status, f.scan_detail, f.reported, "
             "f.uploaded_at, u.username AS owner_username "
             "FROM files AS f JOIN users AS u ON u.id = f.owner_id "
             "WHERE f.owner_id = ? OR EXISTS ("
